@@ -1,0 +1,922 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+
+% Configuration de la page
+\geometry{margin=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\fancyfoot[C]{ProjectFlow - Rapport Technique}
+
+% Configuration des couleurs pour le code
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    language=JavaScript
+}
+
+\lstset{style=mystyle}
+
+% Configuration des titres
+\titleformat{\section}
+{\Large\bfseries\color{blue!70!black}}
+{\thesection}{1em}{}
+[\titlerule]
+
+\titleformat{\subsection}
+{\large\bfseries\color{blue!50!black}}
+{\thesubsection}{1em}{}
+
+% Informations du document
+\title{
+    \textbf{PROJECTFLOW}\\
+    \large Application de Gestion de Projets avec Intelligence Artificielle\\
+    \large Stack MERN (MongoDB, Express.js, React, Node.js)
+}
+\author{
+    Développé dans le cadre du Projet Final\\
+    École Polytechnique de Sousse
+}
+\date{\today}
+
+\begin{document}
+
+% Page de titre centrée
+\begin{titlepage}
+    \centering
+    \vspace*{0cm}
+    
+    \vfill
+    
+    {\Huge\bfseries PROJECTFLOW\par}
+    \vspace{1cm}
+    
+    {\Large Application de Gestion de Projets avec Intelligence Artificielle\par}
+    \vspace{0.5cm}
+    
+    {\large Stack MERN (MongoDB, Express.js, React, Node.js)\par}
+    
+    \vspace{3cm}
+    
+    {\large Développé dans le cadre du Projet Final\par}
+    \vspace{0.5cm}
+    
+    {\large École Polytechnique de Sousse\par}
+    
+    \vspace{2cm}
+    
+    {\large \today\par}
+    
+    \vfill
+\end{titlepage}
+\thispagestyle{empty}
+
+\newpage
+
+% Résumé
+\begin{abstract}
+    \noindent
+    \textbf{ProjectFlow} est une application web complète de gestion de projets développée avec le stack MERN (MongoDB, Express.js, React, Node.js). Cette application intègre des fonctionnalités avancées d'intelligence artificielle via l'API Google Gemini pour améliorer la productivité et l'efficacité de la gestion de projets. Le système offre une interface utilisateur moderne avec un design glassmorphism, une API REST complète, une authentification sécurisée avec JWT, et des fonctionnalités IA pour la génération automatique de contenu, l'analyse de projets et les recommandations personnalisées.
+    
+    \vspace{0.3cm}
+    \noindent
+    \textbf{Mots-clés :} MERN Stack, Gestion de Projets, Intelligence Artificielle, API REST, JWT, MongoDB, React, Node.js
+\end{abstract}
+
+\newpage
+
+% Table des matières
+\tableofcontents
+\newpage
+
+% Introduction
+\section{Introduction}
+
+\subsection{Contexte et Objectifs}
+
+ProjectFlow est une application web moderne de gestion de projets conçue pour répondre aux besoins des équipes et des gestionnaires de projets. L'objectif principal est de fournir une plateforme complète permettant de :
+
+\begin{itemize}
+    \item Gérer efficacement les projets avec leurs tâches associées
+    \item Faciliter la collaboration entre les membres d'équipe
+    \item Utiliser l'intelligence artificielle pour améliorer la productivité
+    \item Offrir une expérience utilisateur moderne et intuitive
+\end{itemize}
+
+\subsection{Portée du Projet}
+
+Ce projet couvre le développement complet d'une application full-stack incluant :
+
+\begin{itemize}
+    \item \textbf{Backend :} API REST avec Express.js et MongoDB
+    \item \textbf{Frontend :} Interface React moderne et responsive
+    \item \textbf{Base de données :} Modèle de données relationnel avec MongoDB
+    \item \textbf{Authentification :} Système sécurisé avec JWT et refresh tokens
+    \item \textbf{IA :} Intégration de Google Gemini AI pour des fonctionnalités intelligentes
+\end{itemize}
+
+\subsection{Structure du Document}
+
+Ce rapport présente de manière détaillée :
+\begin{enumerate}
+    \item L'architecture technique du système
+    \item La structure de la base de données et les modèles
+    \item L'API REST et ses endpoints
+    \item L'interface utilisateur et les composants React
+    \item L'intégration de l'intelligence artificielle
+    \item Les mesures de sécurité implémentées
+    \item Les instructions d'installation et de déploiement
+\end{enumerate}
+
+% Architecture Technique
+\section{Architecture Technique}
+
+\subsection{Stack Technologique}
+
+\subsubsection{Backend}
+
+Le backend est construit avec les technologies suivantes :
+
+\begin{itemize}
+    \item \textbf{Node.js} (v16+) : Environnement d'exécution JavaScript
+    \item \textbf{Express.js} (v4.18.2) : Framework web minimaliste
+    \item \textbf{MongoDB} : Base de données NoSQL orientée documents
+    \item \textbf{Mongoose} (v8.0.0) : ODM (Object Document Mapper) pour MongoDB
+    \item \textbf{JSON Web Token} (v9.0.2) : Authentification et autorisation
+    \item \textbf{bcryptjs} (v2.4.3) : Hashage sécurisé des mots de passe
+    \item \textbf{express-validator} (v7.0.1) : Validation des données d'entrée
+    \item \textbf{@google/generative-ai} (v0.2.1) : Intégration de l'API Gemini
+    \item \textbf{CORS} (v2.8.5) : Gestion des requêtes cross-origin
+    \item \textbf{dotenv} (v16.3.1) : Gestion des variables d'environnement
+\end{itemize}
+
+\subsubsection{Frontend}
+
+Le frontend utilise les technologies suivantes :
+
+\begin{itemize}
+    \item \textbf{React} (v18.2.0) : Bibliothèque JavaScript pour les interfaces utilisateur
+    \item \textbf{React Router} (v6.30.2) : Routage côté client
+    \item \textbf{Axios} (v1.6.0) : Client HTTP pour les requêtes API
+    \item \textbf{Vite} (v5.4.21) : Outil de build moderne et rapide
+    \item \textbf{CSS3} : Styles avec design glassmorphism et animations
+\end{itemize}
+
+\subsection{Architecture du Système}
+
+L'application suit une architecture en couches :
+
+\begin{enumerate}
+    \item \textbf{Couche Présentation (Frontend)} : Interface React avec composants réutilisables
+    \item \textbf{Couche API (Backend)} : Serveur Express.js avec routes RESTful
+    \item \textbf{Couche Données} : MongoDB avec modèles Mongoose
+    \item \textbf{Couche Services Externes} : Intégration Google Gemini AI
+\end{enumerate}
+
+\subsection{Structure du Projet}
+
+\begin{lstlisting}[language=bash, caption=Structure du projet]
+projet-mern-gestion-projets/
+├── backend/
+│   ├── config/          # Configuration
+│   ├── controllers/      # Logique métier
+│   │   ├── authController.js
+│   │   ├── projectController.js
+│   │   ├── taskController.js
+│   │   ├── commentController.js
+│   │   ├── profileController.js
+│   │   ├── categoryController.js
+│   │   └── aiController.js
+│   ├── models/           # Modèles Mongoose
+│   │   ├── User.js
+│   │   ├── Profile.js
+│   │   ├── Project.js
+│   │   ├── Task.js
+│   │   ├── Comment.js
+│   │   └── Category.js
+│   ├── routes/           # Définition des routes
+│   │   ├── auth.js
+│   │   ├── project.js
+│   │   ├── task.js
+│   │   ├── comment.js
+│   │   ├── profile.js
+│   │   ├── category.js
+│   │   └── ai.js
+│   ├── middleware/       # Middleware personnalisés
+│   │   └── auth.js
+│   ├── server.js         # Point d'entrée
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── components/   # Composants React
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── ProjectCard.jsx
+│   │   │   ├── TaskList.jsx
+│   │   │   ├── CommentList.jsx
+│   │   │   └── RequireAuth.jsx
+│   │   ├── pages/        # Pages de l'application
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   └── Profile.jsx
+│   │   ├── services/     # Services API
+│   │   │   └── api.js
+│   │   ├── App.jsx       # Composant principal
+│   │   └── index.css     # Styles globaux
+│   └── package.json
+└── package.json          # Configuration monorepo
+\end{lstlisting}
+
+% Base de Données
+\section{Modèle de Données}
+
+\subsection{Schéma de Base de Données}
+
+La base de données MongoDB contient 6 collections principales avec des relations complexes :
+
+\subsection{Modèles et Relations}
+
+\subsubsection{User (Utilisateur)}
+
+Le modèle User représente les utilisateurs de l'application :
+
+\begin{lstlisting}[caption=Modèle User]
+{
+  name: String (requis),
+  email: String (requis, unique),
+  password: String (requis, hashé avec bcrypt),
+  role: String (enum: ["user", "admin"], défaut: "user"),
+  refreshToken: String (optionnel),
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsubsection{Profile (Profil Utilisateur)}
+
+Relation \textbf{1-to-1} avec User :
+
+\begin{lstlisting}[caption=Modèle Profile]
+{
+  user: ObjectId (ref: User, requis, unique),
+  bio: String,
+  avatar: String,
+  phone: String,
+  location: String,
+  skills: [String],
+  website: String,
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsubsection{Project (Projet)}
+
+Relation \textbf{Many-to-1} avec User (owner) et \textbf{Many-to-Many} avec User (collaborators) et Category :
+
+\begin{lstlisting}[caption=Modèle Project]
+{
+  title: String (requis),
+  description: String,
+  status: String (enum: ["planning", "in-progress", 
+                         "on-hold", "completed", "cancelled"]),
+  priority: String (enum: ["low", "medium", "high", "urgent"]),
+  startDate: Date,
+  endDate: Date,
+  owner: ObjectId (ref: User, requis),
+  collaborators: [ObjectId] (ref: User),
+  categories: [ObjectId] (ref: Category),
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsubsection{Task (Tâche)}
+
+Relation \textbf{Many-to-1} avec Project et User :
+
+\begin{lstlisting}[caption=Modèle Task]
+{
+  title: String (requis),
+  description: String,
+  status: String (enum: ["todo", "in-progress", 
+                          "review", "done"]),
+  priority: String (enum: ["low", "medium", "high", "urgent"]),
+  dueDate: Date,
+  project: ObjectId (ref: Project, requis),
+  assignedTo: ObjectId (ref: User),
+  createdBy: ObjectId (ref: User, requis),
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsubsection{Comment (Commentaire)}
+
+Relation \textbf{Many-to-1} avec Task et User :
+
+\begin{lstlisting}[caption=Modèle Comment]
+{
+  content: String (requis),
+  task: ObjectId (ref: Task, requis),
+  author: ObjectId (ref: User, requis),
+  edited: Boolean (défaut: false),
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsubsection{Category (Catégorie)}
+
+Relation \textbf{Many-to-Many} avec Project :
+
+\begin{lstlisting}[caption=Modèle Category]
+{
+  name: String (requis, unique),
+  description: String,
+  color: String (défaut: "#5eead4"),
+  projects: [ObjectId] (ref: Project),
+  createdAt: Date,
+  updatedAt: Date
+}
+\end{lstlisting}
+
+\subsection{Diagramme des Relations}
+
+Les relations entre les entités sont les suivantes :
+
+\begin{itemize}
+    \item \textbf{1-to-1 :} User $\leftrightarrow$ Profile
+    \item \textbf{1-to-Many :} 
+    \begin{itemize}
+        \item User $\rightarrow$ Projects (owner)
+        \item Project $\rightarrow$ Tasks
+        \item Task $\rightarrow$ Comments
+    \end{itemize}
+    \item \textbf{Many-to-Many :}
+    \begin{itemize}
+        \item Project $\leftrightarrow$ Category
+        \item Project $\leftrightarrow$ User (collaborators)
+    \end{itemize}
+\end{itemize}
+
+% API REST
+\section{API REST}
+
+\subsection{Architecture de l'API}
+
+L'API REST suit les principes RESTful avec des endpoints standardisés :
+
+\begin{itemize}
+    \item \textbf{Base URL :} \texttt{http://localhost:5000/api}
+    \item \textbf{Format :} JSON
+    \item \textbf{Authentification :} JWT Bearer Token
+    \item \textbf{CORS :} Configuré pour \texttt{http://localhost:5173}
+\end{itemize}
+
+\subsection{Endpoints d'Authentification}
+
+\subsubsection{POST /api/auth/register}
+
+Inscription d'un nouvel utilisateur.
+
+\textbf{Body :}
+\begin{lstlisting}[language=json]
+{
+  "name": "string (requis)",
+  "email": "string (requis, email valide)",
+  "password": "string (requis, min 6 caractères)"
+}
+\end{lstlisting}
+
+\textbf{Réponse (201) :}
+\begin{lstlisting}[language=json]
+{
+  "token": "JWT access token",
+  "refreshToken": "JWT refresh token",
+  "user": {
+    "id": "ObjectId",
+    "name": "string",
+    "email": "string"
+  }
+}
+\end{lstlisting}
+
+\subsubsection{POST /api/auth/login}
+
+Connexion d'un utilisateur existant.
+
+\textbf{Body :}
+\begin{lstlisting}[language=json]
+{
+  "email": "string (requis)",
+  "password": "string (requis)"
+}
+\end{lstlisting}
+
+\textbf{Réponse (200) :} Identique à /register
+
+\subsubsection{POST /api/auth/logout}
+
+Déconnexion (invalide le refresh token).
+
+\textbf{Headers :} Authorization: Bearer <token>
+
+\subsubsection{POST /api/auth/refresh}
+
+Rafraîchir le token d'accès.
+
+\textbf{Body :}
+\begin{lstlisting}[language=json]
+{
+  "refreshToken": "string (requis)"
+}
+\end{lstlisting}
+
+\subsubsection{GET /api/auth/me}
+
+Obtenir les informations de l'utilisateur actuel.
+
+\textbf{Headers :} Authorization: Bearer <token>
+
+\subsection{Endpoints de Projets}
+
+Tous les endpoints de projets nécessitent une authentification.
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+/api/projects & GET & Liste tous les projets de l'utilisateur \\
+/api/projects & POST & Créer un nouveau projet \\
+/api/projects/:id & GET & Obtenir les détails d'un projet \\
+/api/projects/:id & PUT & Modifier un projet \\
+/api/projects/:id & DELETE & Supprimer un projet \\
+\hline
+\end{longtable}
+
+\subsection{Endpoints de Tâches}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+/api/tasks/:projectId & GET & Liste toutes les tâches d'un projet \\
+/api/tasks & POST & Créer une nouvelle tâche \\
+/api/tasks/:id & PUT & Modifier une tâche \\
+/api/tasks/:id & DELETE & Supprimer une tâche \\
+\hline
+\end{longtable}
+
+\subsection{Endpoints de Commentaires}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+/api/comments/:taskId & GET & Liste tous les commentaires d'une tâche \\
+/api/comments & POST & Ajouter un commentaire \\
+/api/comments/:id & PUT & Modifier un commentaire \\
+/api/comments/:id & DELETE & Supprimer un commentaire \\
+\hline
+\end{longtable}
+
+\subsection{Endpoints de Profil}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+/api/profile/me & GET & Obtenir le profil de l'utilisateur actuel \\
+/api/profile/me & PUT & Modifier le profil de l'utilisateur actuel \\
+/api/profile/:userId & GET & Obtenir le profil d'un utilisateur spécifique \\
+\hline
+\end{longtable}
+
+\subsection{Endpoints de Catégories}
+
+\begin{longtable}{|p{3cm}|p{2cm}|p{9cm}|}
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Endpoint} & \textbf{Méthode} & \textbf{Description} \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+/api/categories & GET & Liste toutes les catégories \\
+/api/categories & POST & Créer une nouvelle catégorie \\
+/api/categories/:id & GET & Obtenir les détails d'une catégorie \\
+/api/categories/:id & PUT & Modifier une catégorie \\
+/api/categories/:id & DELETE & Supprimer une catégorie \\
+/api/categories/:id/projects & POST & Ajouter une catégorie à un projet \\
+\hline
+\end{longtable}
+
+% Intelligence Artificielle
+\section{Intégration Intelligence Artificielle}
+
+\subsection{Google Gemini AI}
+
+L'application intègre Google Gemini AI via l'API \texttt{@google/generative-ai} pour fournir des fonctionnalités intelligentes.
+
+\subsection{Endpoints IA}
+
+\subsubsection{POST /api/ai/generate-description}
+
+Génère automatiquement une description professionnelle pour un projet.
+
+\textbf{Body :}
+\begin{lstlisting}[language=json]
+{
+  "title": "string (requis)",
+  "context": "string (optionnel, max 500 caractères)"
+}
+\end{lstlisting}
+
+\textbf{Réponse (200) :}
+\begin{lstlisting}[language=json]
+{
+  "description": "Description générée (150-200 mots)"
+}
+\end{lstlisting}
+
+\subsubsection{GET /api/ai/projects/:projectId/task-suggestions}
+
+Génère des suggestions de tâches intelligentes basées sur le projet.
+
+\textbf{Réponse (200) :}
+\begin{lstlisting}[language=json]
+{
+  "tasks": [
+    {
+      "title": "string",
+      "description": "string",
+      "priority": "low|medium|high|urgent"
+    }
+  ]
+}
+\end{lstlisting}
+
+\subsubsection{GET /api/ai/projects/:projectId/analyze}
+
+Analyse le sentiment et l'état d'un projet.
+
+\textbf{Réponse (200) :}
+\begin{lstlisting}[language=json]
+{
+  "summary": "Résumé de l'état du projet",
+  "progress": 0-100,
+  "risks": ["risque1", "risque2"],
+  "recommendations": ["reco1", "reco2"]
+}
+\end{lstlisting}
+
+\subsubsection{GET /api/ai/recommendations}
+
+Obtient des recommandations personnalisées basées sur les projets de l'utilisateur.
+
+\textbf{Réponse (200) :}
+\begin{lstlisting}[language=json]
+{
+  "recommendations": [
+    "recommandation1",
+    "recommandation2",
+    "recommandation3"
+  ]
+}
+\end{lstlisting}
+
+\subsection{Implémentation}
+
+Tous les endpoints IA utilisent le modèle \texttt{gemini-pro} de Google et incluent une gestion d'erreur robuste avec fallback si l'API n'est pas disponible.
+
+% Frontend
+\section{Interface Utilisateur}
+
+\subsection{Architecture React}
+
+L'application frontend utilise React avec une architecture basée sur les composants :
+
+\begin{itemize}
+    \item \textbf{Pages :} Composants de niveau supérieur pour chaque route
+    \item \textbf{Composants :} Composants réutilisables
+    \item \textbf{Services :} Client API avec intercepteurs
+    \item \textbf{Routing :} React Router avec protection des routes
+\end{itemize}
+
+\subsection{Pages Principales}
+
+\subsubsection{Login / Register}
+
+Pages d'authentification avec validation des formulaires et gestion des erreurs.
+
+\subsubsection{Dashboard}
+
+Page principale affichant :
+\begin{itemize}
+    \item Liste des projets avec cartes interactives
+    \item Formulaire de création de projet avec génération IA
+    \item Filtres et recherche
+    \item Statistiques rapides
+\end{itemize}
+
+\subsubsection{Profile}
+
+Page de profil utilisateur avec :
+\begin{itemize}
+    \item Informations personnelles (bio, téléphone, localisation)
+    \item Gestion des compétences
+    \item Recommandations IA personnalisées
+    \item Statistiques
+\end{itemize}
+
+\subsection{Composants Réutilisables}
+
+\begin{itemize}
+    \item \textbf{Navbar :} Navigation principale avec authentification
+    \item \textbf{ProjectCard :} Carte de projet avec actions
+    \item \textbf{TaskList :} Liste des tâches avec suggestions IA
+    \item \textbf{CommentList :} Système de commentaires
+    \item \textbf{RequireAuth :} Protection des routes privées
+\end{itemize}
+
+\subsection{Design et Styling}
+
+\subsubsection{Glassmorphism}
+
+L'interface utilise un design glassmorphism moderne avec :
+\begin{itemize}
+    \item Effets de flou (backdrop-filter)
+    \item Transparence et bordures subtiles
+    \item Ombres et élévations
+    \item Animations fluides
+\end{itemize}
+
+\subsubsection{Responsive Design}
+
+L'application est entièrement responsive avec des breakpoints :
+\begin{itemize}
+    \item Desktop : $>$ 1024px
+    \item Tablet : 768px - 1024px
+    \item Mobile : $<$ 768px
+\end{itemize}
+
+\subsection{Gestion d'État}
+
+L'application utilise :
+\begin{itemize}
+    \item \textbf{useState :} État local des composants
+    \item \textbf{useEffect :} Effets de bord et appels API
+    \item \textbf{localStorage :} Persistance des tokens
+\end{itemize}
+
+% Sécurité
+\section{Sécurité}
+
+\subsection{Authentification JWT}
+
+\subsubsection{Tokens}
+
+\begin{itemize}
+    \item \textbf{Access Token :} Durée de vie de 1 heure
+    \item \textbf{Refresh Token :} Durée de vie de 7 jours
+    \item Stockage sécurisé dans \texttt{localStorage}
+\end{itemize}
+
+\subsubsection{Refresh Automatique}
+
+Le frontend intercepte automatiquement les erreurs 401 et tente de rafraîchir le token avant de rediriger vers la page de connexion.
+
+\subsection{Hashage des Mots de Passe}
+
+Les mots de passe sont hashés avec \texttt{bcryptjs} (10 rounds de salt).
+
+\subsection{Validation des Données}
+
+Toutes les entrées utilisateur sont validées avec \texttt{express-validator} :
+\begin{itemize}
+    \item Validation des emails
+    \item Longueur minimale des mots de passe
+    \item Sanitization des chaînes
+    \item Validation des types de données
+\end{itemize}
+
+\subsection{CORS}
+
+CORS est configuré pour autoriser uniquement le frontend spécifié dans les variables d'environnement.
+
+\subsection{Protection des Routes}
+
+Toutes les routes (sauf authentification) sont protégées par un middleware d'authentification qui vérifie le token JWT.
+
+% Installation
+\section{Installation et Configuration}
+
+\subsection{Prérequis}
+
+\begin{itemize}
+    \item \textbf{Node.js :} Version 16 ou supérieure
+    \item \textbf{MongoDB :} Version locale ou MongoDB Atlas
+    \item \textbf{npm :} Gestionnaire de paquets Node.js
+\end{itemize}
+
+\subsection{Installation}
+
+\subsubsection{1. Cloner le Projet}
+
+\begin{lstlisting}[language=bash]
+git clone <repository-url>
+cd projet-mern-gestion-projets
+\end{lstlisting}
+
+\subsubsection{2. Installer les Dépendances}
+
+\begin{lstlisting}[language=bash]
+# Installer toutes les dépendances
+npm run install:all
+
+# Ou individuellement
+cd backend && npm install
+cd ../frontend && npm install
+\end{lstlisting}
+
+\subsubsection{3. Configuration Backend}
+
+Créer un fichier \texttt{backend/.env} :
+
+\begin{lstlisting}[language=bash]
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/projectflow
+JWT_SECRET=your_super_secret_jwt_key
+JWT_REFRESH_SECRET=your_super_secret_refresh_token_key
+FRONTEND_URL=http://localhost:5173
+GEMINI_API_KEY=your_gemini_api_key_here
+\end{lstlisting}
+
+\subsubsection{4. Démarrer l'Application}
+
+\begin{lstlisting}[language=bash]
+# Démarrer backend et frontend ensemble
+npm start
+
+# Ou individuellement
+# Terminal 1 - Backend
+cd backend && npm run dev
+
+# Terminal 2 - Frontend
+cd frontend && npm run dev
+\end{lstlisting}
+
+\subsection{Accès}
+
+\begin{itemize}
+    \item \textbf{Frontend :} \texttt{http://localhost:5173}
+    \item \textbf{Backend API :} \texttt{http://localhost:5000}
+\end{itemize}
+
+% Conclusion
+\section{Conclusion}
+
+\subsection{Résumé}
+
+ProjectFlow est une application complète de gestion de projets qui démontre l'utilisation moderne du stack MERN avec des fonctionnalités avancées d'intelligence artificielle. L'application offre :
+
+\begin{itemize}
+    \item Une architecture robuste et scalable
+    \item Une interface utilisateur moderne et intuitive
+    \item Des fonctionnalités IA innovantes
+    \item Une sécurité renforcée
+    \item Une expérience utilisateur optimale
+\end{itemize}
+
+\subsection{Perspectives d'Amélioration}
+
+\begin{itemize}
+    \item Ajout de notifications en temps réel (WebSockets)
+    \item Intégration de tests unitaires et d'intégration
+    \item Déploiement sur cloud (AWS, Heroku, Vercel)
+    \item Ajout de fonctionnalités de reporting et analytics
+    \item Support multi-langues
+    \item Application mobile (React Native)
+\end{itemize}
+
+\subsection{Technologies Maîtrisées}
+
+Ce projet a permis de maîtriser :
+
+\begin{itemize}
+    \item Développement full-stack avec MERN
+    \item Architecture RESTful
+    \item Authentification et sécurité JWT
+    \item Intégration d'APIs externes (Gemini AI)
+    \item Design moderne avec CSS3 avancé
+    \item Gestion de base de données NoSQL
+\end{itemize}
+
+\newpage
+
+% Bibliographie
+\section*{Références}
+
+\begin{itemize}
+    \item Documentation Express.js : \url{https://expressjs.com/}
+    \item Documentation React : \url{https://react.dev/}
+    \item Documentation MongoDB : \url{https://www.mongodb.com/docs/}
+    \item Documentation Mongoose : \url{https://mongoosejs.com/}
+    \item Google Gemini AI : \url{https://ai.google.dev/}
+    \item JWT.io : \url{https://jwt.io/}
+    \item React Router : \url{https://reactrouter.com/}
+\end{itemize}
+
+\vspace{2cm}
+
+\begin{center}
+    \textbf{--- Fin du Rapport ---}
+    
+    \vspace{1cm}
+    
+    \textit{Développé avec passion pour l'École Polytechnique de Sousse}
+    
+    \today
+\end{center}
+
+\end{document}
+
